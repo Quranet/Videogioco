@@ -22,6 +22,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 .bathroom{margin-left:auto;display:grid;place-items:center;min-width:32px;min-height:38px;border:1px solid #aebfc8;border-radius:8px;background:#fff;font-size:19px}.avatar.colleague{font-size:clamp(16px,4vw,23px);line-height:1}.team-status{flex-wrap:wrap}.anger-meter{height:5px;width:62px;background:#e4e9e9;border-radius:5px;overflow:hidden}.anger-meter i{display:block;height:100%;width:0;background:#16815e;border-radius:5px}
 .stat .department-name{display:block;font-size:clamp(16px,4.2vw,24px);line-height:1.15;overflow-wrap:normal;word-break:normal;margin-top:3px}
 .speech-bubble{position:absolute;z-index:7;max-width:min(210px,90%);width:max-content;padding:7px 10px;background:white;border:1px solid #c49a60;border-radius:10px;font-size:12px;font-weight:650;line-height:1.3;text-align:center;color:#76501a;box-shadow:0 3px 12px #17324933;pointer-events:none;transform:translate(-50%,-100%)}
+.intro{position:fixed;inset:0;z-index:20;background:#183650;display:grid;place-items:center;overflow:auto;padding:0;min-height:100dvh}.intro-art{position:relative;width:min(100vw,150dvh);aspect-ratio:3/2;max-width:1536px}.intro-art img{display:block;width:100%;height:100%;object-fit:contain}.intro-play{position:absolute;left:38%;top:79.4%;width:29%;height:13%;border:0;border-radius:999px;background:transparent;cursor:pointer;touch-action:manipulation}.intro-play:focus-visible{outline:4px solid white;outline-offset:3px}.intro-play:active{background:#ffffff33}.intro-fallback{margin:16px;max-width:360px}.intro-fallback p{line-height:1.55}.intro-fallback .primary{background:#16815e}
 @media(min-width:650px){main{padding:18px}.board{gap:9px;padding:9px}.room{min-height:150px;padding:8px;gap:8px}.room.call{padding:7px}.bed{min-height:88px;font-size:12px}.bed svg{max-width:48px;height:40px}.corridor{min-height:90px}.station{font-size:13px;padding:9px 12px}.avatar{width:34px;height:34px;font-size:12px}.room-title{font-size:15px}}
 @media(max-width:370px){main{padding:8px 6px}.board{gap:3px;padding:4px}.room{padding:4px 2px}.bed svg{height:24px}.room.call{padding:3px 1px}.beds{gap:2px}.avatar{width:24px;height:24px;font-size:9px}.station{font-size:10px}.corridor-label{letter-spacing:1px}}
 @media(prefers-reduced-motion:reduce){.bed.call{animation:none}.meter i{transition:none}}
@@ -34,10 +35,14 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 <div class="floors" id="floors" aria-hidden="true"></div>
 <section class="notice" id="notice" aria-live="polite"><div class="notice-icon" id="noticeIcon">🔔</div><div class="notice-body"><strong id="noticeTitle">In attesa</strong><small id="noticeSub">Tocca il letto quando suona.</small></div></section>
 <section class="board" id="board" aria-label="Mappa del reparto"></section>
-<div class="team-status"><span class="team-dot"></span><span id="colleagueStatus">INF · Tranquillo</span><span class="anger-meter" aria-hidden="true"><i id="angerBar"></i></span></div><div class="footer"><strong id="position">Postazione infermieri</strong><span><span id="roleLabel">OSS</span> · v2.8</span></div>
+<div class="team-status"><span class="team-dot"></span><span id="colleagueStatus">INF · Tranquillo</span><span class="anger-meter" aria-hidden="true"><i id="angerBar"></i></span></div><div class="footer"><strong id="position">Postazione infermieri</strong><span><span id="roleLabel">OSS</span> · v2.9</span></div>
 </main>
 <div class="work-warning" id="workWarning" role="status" hidden>Finisci quello che stai facendo!</div>
-<div class="overlay" id="overlay"><div class="panel"><div class="big" id="panelIcon">🏥</div><h2 id="panelTitle">Un turno di 💩</h2><p id="panelText">10 reparti. Rispondi entro 30 s.<br>100 punti ↑ · 0 punti ↓</p><div id="panelActions"><button class="primary" data-role="OSS">Gioca come OSS</button><button class="primary secondary" data-role="Infermiere">Gioca come infermiere</button></div><p class="tiny" id="panelHint">Tocca la stanza o il letto per spostarti.</p></div></div>
+<section class="intro" id="intro" aria-label="Schermata iniziale">
+<div class="intro-art" id="introArt"><img id="introImage" src="start-screen.webp" alt="Un turno di 💩. Rispondi al campanello, scegli la prestazione in base al ruolo, delega con attenzione, gestisci la rabbia del collega e fai attenzione al rischio di licenziamento."><button class="intro-play" id="introPlay" aria-label="Gioca"></button></div>
+<div class="panel intro-fallback" id="introFallback" hidden><div class="big">🏥</div><h2>Un turno di 💩</h2><p>Rispondi ai campanelli entro 30 secondi.<br>Esegui o delega.<br>Attento alla rabbia del collega e al rischio di licenziamento!</p><button class="primary" id="fallbackPlay">▶ Gioca</button></div>
+</section>
+<div class="overlay" id="overlay" hidden><div class="panel"><div class="big" id="panelIcon">🏥</div><h2 id="panelTitle">Un turno di 💩</h2><p id="panelText">10 reparti. Rispondi entro 30 s.<br>100 punti ↑ · 0 punti ↓</p><div id="panelActions"><button class="primary" data-role="OSS">Gioca come OSS</button><button class="primary secondary" data-role="Infermiere">Gioca come infermiere</button></div><p class="tiny" id="panelHint">Tocca la stanza o il letto per spostarti.</p></div></div>
 <section class="decision" id="decisionBox" role="dialog" aria-labelledby="decisionTitle" hidden><small id="decisionBed"></small><div class="task-icon" id="decisionIcon"></div><h2 id="decisionTitle"></h2><small id="decisionPoints"></small><small class="risk" id="decisionRisk" hidden>⚠ Rischio di licenziamento</small><div class="choices"><button class="primary secondary" id="delegate"></button><button class="primary" id="execute">Esegui</button></div></section>
 <script>
 'use strict';
@@ -158,6 +163,11 @@ function tick(now){const dt=Math.max(0,now-last);last=now;if(mode==='play'){cloc
  
  if(mode==='play'&&clock>=nextCall){nextCall=clock+callInterval(level);ring();}
  paint();}requestAnimationFrame(tick);}
+function openRoleSelection(){ $('intro').hidden=true;enableAudio();menu();}
+function introImageFailed(){ $('introArt').hidden=true;$('introFallback').hidden=false;}
+$('introImage').addEventListener('error',introImageFailed);
+if($('introImage').complete&&!$('introImage').naturalWidth)introImageFailed();
+$('introPlay').onclick=openRoleSelection;$('fallbackPlay').onclick=openRoleSelection;
 $('panelActions').addEventListener('click',e=>{const selected=e.target.dataset.role;if(selected)start(selected);});
 $('pause').onclick=pause;$('sound').onclick=()=>{muted=!muted;$('sound').textContent=muted?'🔇':'🔊';$('sound').setAttribute('aria-label',muted?'Attiva audio':'Disattiva audio');if(!muted)enableAudio();};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')pause();});
