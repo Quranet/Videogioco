@@ -37,7 +37,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 <div class="floors" id="floors" aria-hidden="true"></div>
 <section class="notice" id="notice" aria-live="polite"><div class="notice-icon" id="noticeIcon">🔔</div><div class="notice-body"><strong id="noticeTitle">In attesa</strong><small id="noticeSub">Tocca il letto quando suona.</small></div></section>
 <section class="board" id="board" aria-label="Mappa del reparto"></section>
-<div class="team-status" hidden><span class="team-dot"></span><span id="colleagueStatus">INF · Tranquillo</span><span class="anger-meter" aria-hidden="true"><i id="angerBar"></i></span></div><div class="footer"><strong id="position">Postazione infermieri</strong><span><span id="roleLabel">OSS</span> · v3.5</span></div>
+<div class="team-status" hidden><span class="team-dot"></span><span id="colleagueStatus">INF · Tranquillo</span><span class="anger-meter" aria-hidden="true"><i id="angerBar"></i></span></div><div class="footer"><strong id="position">Postazione infermieri</strong><span><span id="roleLabel">OSS</span> · v3.6</span></div>
 </main>
 <div class="work-warning" id="workWarning" role="status" hidden>Finisci quello che stai facendo!</div>
 <div class="level-announcement" id="levelAnnouncement" role="status" hidden><strong id="levelAnnouncementTitle"></strong><span id="levelAnnouncementName"></span></div>
@@ -51,7 +51,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const departments=['Ostetricia','Nefrologia','Neurologia','Pneumologia','Cardiologia','Chirurgia','Ortopedia','Medicina','Terapia intensiva','Pronto soccorso'];
+const departments=['Ostetricia','Nefrologia','Cardiologia','Pneumologia','Neurologia','Chirurgia','Ortopedia','Medicina','Terapia intensiva','Pronto soccorso'];
 const tasks=[['Acchiappa la cacca',30,'💩'],['Gestisci il dolore',20,'💊'],['Consola',20,'💙'],['Cambia medicazione',20,'🩹'],['Dai da mangiare',15,'🍽️'],['Fai prelievo',15,'🩸'],['Cambia la flebo',15,'💧'],['Metti il catetere vescicale',15,'🧴'],['Dai insulina',10,'💉'],['Aiuta a bere',10,'🥤'],['Aiuta a cambiare posizione',10,'🛏️'],['Misura la pressione',10,'🩺']];
 // Regole del videogioco, non un elenco di competenze professionali reali.
 const ossTasks=new Set(['Acchiappa la cacca','Consola','Dai da mangiare','Aiuta a bere','Aiuta a cambiare posizione']);
