@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#eaf0f4">
-<title>Acchiappa la cacca!</title>
+<title>Un turno di 💩</title>
 <style>
 :root{font-family:system-ui,-apple-system,sans-serif;color:#173249;background:#edf2f5;--blue:#226b91;--green:#16815e;--red:#c34443;--line:#cbd9df}
 *{box-sizing:border-box}body{margin:0;min-height:100dvh}button{font:inherit;cursor:pointer;touch-action:manipulation;color:inherit}button:focus-visible{outline:3px solid #236fbb;outline-offset:2px}button:disabled{cursor:default}main{max-width:900px;margin:auto;padding:12px 12px 18px}.hidden,[hidden]{display:none!important}
@@ -24,14 +24,14 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 </head>
 <body>
 <main>
-<header><h1>Acchiappa la cacca!</h1><div class="tools"><button id="sound" class="iconbtn" aria-label="Audio">🔊</button><button id="pause" class="iconbtn" aria-label="Pausa">⏸</button></div></header>
+<header><h1>Un turno di 💩</h1><div class="tools"><button id="sound" class="iconbtn" aria-label="Audio">🔊</button><button id="pause" class="iconbtn" aria-label="Pausa">⏸</button></div></header>
 <section class="stats" aria-label="Statistiche"><div class="stat"><small>Piano</small><strong id="level">1</strong><span class="suffix"> / 10</span></div><div class="stat"><small>Punti</small><strong id="score">30</strong><span class="suffix"> / 100</span><div class="meter"><i id="scorebar" style="width:30%"></i></div></div></section>
 <div class="floors" id="floors" aria-hidden="true"></div>
 <section class="notice" id="notice" aria-live="polite"><div class="notice-icon" id="noticeIcon">🔔</div><div class="notice-body"><strong id="noticeTitle">In attesa</strong><small id="noticeSub">Tocca il letto quando suona.</small></div></section>
 <section class="board" id="board" aria-label="Mappa del reparto"></section>
-<div class="footer"><strong id="position">Postazione infermieri</strong><span><span id="roleLabel">OSS</span> · v1.7</span></div>
+<div class="footer"><strong id="position">Postazione infermieri</strong><span><span id="roleLabel">OSS</span> · v1.8</span></div>
 </main>
-<div class="overlay" id="overlay"><div class="panel"><div class="big" id="panelIcon">🏥</div><h2 id="panelTitle">Acchiappa la cacca!</h2><p id="panelText">10 piani. Rispondi entro 30 s.<br>100 punti ↑ · 0 punti ↓</p><div id="panelActions"><button class="primary" data-role="OSS">Gioca come OSS</button><button class="primary secondary" data-role="Infermiere">Gioca come infermiere</button></div><p class="tiny" id="panelHint">Tocca la stanza o il letto per spostarti.</p></div></div>
+<div class="overlay" id="overlay"><div class="panel"><div class="big" id="panelIcon">🏥</div><h2 id="panelTitle">Un turno di 💩</h2><p id="panelText">10 piani. Rispondi entro 30 s.<br>100 punti ↑ · 0 punti ↓</p><div id="panelActions"><button class="primary" data-role="OSS">Gioca come OSS</button><button class="primary secondary" data-role="Infermiere">Gioca come infermiere</button></div><p class="tiny" id="panelHint">Tocca la stanza o il letto per spostarti.</p></div></div>
 <section class="decision" id="decisionBox" role="dialog" aria-labelledby="decisionTitle" hidden><small id="decisionBed"></small><div class="task-icon" id="decisionIcon"></div><h2 id="decisionTitle"></h2><small id="decisionPoints"></small><small class="risk" id="decisionRisk" hidden>⚠ Rischio licenziamento: 25%</small><div class="choices"><button class="primary secondary" id="delegate"></button><button class="primary" id="execute">Esegui</button></div></section>
 <script>
 'use strict';
@@ -61,7 +61,7 @@ function enableAudio(){try{const C=window.AudioContext||window.webkitAudioContex
 function callInterval(floor){const max=20-Math.round((floor-1)*15/9);return (1+Math.floor(Math.random()*max))*1000;}
 function start(selected){enableAudio();role=selected;level=1;score=30;clock=0;nextCall=callInterval(level);loc={r:-1,p:-1};travel=null;work=null;decision=null;dismissalAt=null;calls=[];flash=null;mode='play';last=performance.now();$('overlay').hidden=true;$('roleLabel').textContent=role;avatar.textContent=role==='OSS'?'OSS':'INF';paint();}
 function modal(icon,title,body,actions,hint=''){ $('panelIcon').textContent=icon;$('panelTitle').textContent=title;$('panelText').textContent=body;$('panelHint').textContent=hint;$('panelActions').replaceChildren();actions.forEach((a,i)=>{const b=document.createElement('button');b.className='primary'+(i?' secondary':'');b.textContent=a[0];b.onclick=a[1];$('panelActions').append(b);});$('overlay').hidden=false;}
-function menu(){mode='menu';decision=null;dismissalAt=null;$('decisionBox').hidden=true;modal('🏥','Acchiappa la cacca!','10 piani. Rispondi entro 30 s. 100 punti ↑ · 0 punti ↓',[['Gioca come OSS',()=>start('OSS')],['Gioca come infermiere',()=>start('Infermiere')]],'Tocca la stanza o il letto per spostarti.');}
+function menu(){mode='menu';decision=null;dismissalAt=null;$('decisionBox').hidden=true;modal('🏥','Un turno di 💩','10 piani. Rispondi entro 30 s. 100 punti ↑ · 0 punti ↓',[['Gioca come OSS',()=>start('OSS')],['Gioca come infermiere',()=>start('Infermiere')]],'Tocca la stanza o il letto per spostarti.');}
 function pause(){if(mode==='play'){mode='pause';$('decisionBox').hidden=true;modal('⏸','Pausa','Piano '+level+' · '+score+' punti',[['Continua',()=>{enableAudio();mode='play';last=performance.now();$('overlay').hidden=true;}],['Ricomincia',menu]]);}else if(mode==='pause'){mode='play';last=performance.now();$('overlay').hidden=true;}}
 function finish(won,fired=false){if(won&&dismissalAt!==null){fired=true;won=false;}mode='end';travel=null;work=null;decision=null;dismissalAt=null;calls=[];$('decisionBox').hidden=true;modal(fired?'🚨':won?'🏆':'💔',fired?'Licenziato!':won?'Turno completato!':'Game over',fired?'Il caposala ha scoperto un’attività non autorizzata.':won?'Hai completato tutti i 10 piani.':'Sei rimasto senza punti.',[['Rigioca',()=>start(role)],['Cambia ruolo',menu]]);}
 function changeScore(delta){score+=delta;flash={text:(delta>0?'+':'')+delta+' punti',until:clock+2200};if(score>=100){if(level===10){score=100;finish(true);return;}level++;resetFloor('Piano '+level+' ↑');}else if(score<=0){if(level===1){score=0;finish(false);return;}level--;resetFloor('Piano '+level+' ↓');}}
