@@ -19,6 +19,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 .call-timer{position:absolute;z-index:2;top:3px;right:3px;width:23px;height:23px;border-radius:50%;border:2px solid #a72525;background:conic-gradient(#d83b36 var(--fill,0%),#fff var(--fill,0%));box-shadow:0 0 0 1px #fff;pointer-events:none}.bed.call{animation:none}.bed.missed{background:#ffdfdc;border-color:#c34443}.bed.missed .call-timer{background:#d83b36}.bed.missed .call-timer::after{content:'!';position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:12px;line-height:1;font-weight:800}.task-progress{position:absolute;bottom:2px;left:3px;right:3px;height:4px;border-radius:4px;background:#d2e3db;overflow:hidden;pointer-events:none}.task-progress i{display:block;width:var(--progress,0%);height:100%;background:#16815e;border-radius:4px}
 .avatar.colleague{background:#a16c30;z-index:4}.bed.delegated{background:#fff0d9;border-color:#c49a60}.delegated-tag{position:absolute;top:2px;left:2px;font-size:12px;line-height:1;background:#fff;border-radius:4px;padding:2px;pointer-events:none}.team-status{display:flex;align-items:center;gap:6px;color:#8b5a26;font-size:12px;font-weight:650;margin:6px 1px}.team-dot{width:9px;height:9px;border-radius:50%;background:#a16c30;flex:none}
 .work-warning{position:fixed;z-index:9;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:92vw;padding:13px 17px;border-radius:12px;background:#fff3dc;border:1px solid #d5ad64;color:#76501a;font-weight:750;font-size:14px;text-align:center;box-shadow:0 6px 24px #17324944;pointer-events:none}
+.bathroom{display:grid;place-items:center;min-width:32px;min-height:38px;border:1px solid #aebfc8;border-radius:8px;background:#fff;font-size:19px}.avatar.colleague::after{content:attr(data-mood);position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:19px;line-height:1;filter:drop-shadow(0 1px 1px #fff)}.team-status{flex-wrap:wrap}.anger-meter{height:5px;width:62px;background:#e4e9e9;border-radius:5px;overflow:hidden}.anger-meter i{display:block;height:100%;width:0;background:#16815e;border-radius:5px}
 @media(min-width:650px){main{padding:18px}.board{gap:9px;padding:9px}.room{min-height:150px;padding:8px;gap:8px}.room.call{padding:7px}.bed{min-height:88px;font-size:12px}.bed svg{max-width:48px;height:40px}.corridor{min-height:90px}.station{font-size:13px;padding:9px 12px}.avatar{width:34px;height:34px;font-size:12px}.room-title{font-size:15px}}
 @media(max-width:370px){main{padding:8px 6px}.board{gap:3px;padding:4px}.room{padding:4px 2px}.bed svg{height:24px}.room.call{padding:3px 1px}.beds{gap:2px}.avatar{width:24px;height:24px;font-size:9px}.station{font-size:10px}.corridor-label{letter-spacing:1px}}
 @media(prefers-reduced-motion:reduce){.bed.call{animation:none}.meter i{transition:none}}
@@ -31,7 +32,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 <div class="floors" id="floors" aria-hidden="true"></div>
 <section class="notice" id="notice" aria-live="polite"><div class="notice-icon" id="noticeIcon">🔔</div><div class="notice-body"><strong id="noticeTitle">In attesa</strong><small id="noticeSub">Tocca il letto quando suona.</small></div></section>
 <section class="board" id="board" aria-label="Mappa del reparto"></section>
-<div class="team-status"><span class="team-dot"></span><span id="colleagueStatus">INF · Libero</span></div><div class="footer"><strong id="position">Postazione infermieri</strong><span><span id="roleLabel">OSS</span> · v2.2</span></div>
+<div class="team-status"><span class="team-dot"></span><span id="colleagueStatus">INF · 😴 Tranquillo · 0/20</span><span class="anger-meter" aria-hidden="true"><i id="angerBar"></i></span></div><div class="footer"><strong id="position">Postazione infermieri</strong><span><span id="roleLabel">OSS</span> · v2.3</span></div>
 </main>
 <div class="work-warning" id="workWarning" role="status" hidden>Finisci quello che stai facendo!</div>
 <div class="overlay" id="overlay"><div class="panel"><div class="big" id="panelIcon">🏥</div><h2 id="panelTitle">Un turno di 💩</h2><p id="panelText">10 piani. Rispondi entro 30 s.<br>100 punti ↑ · 0 punti ↓</p><div id="panelActions"><button class="primary" data-role="OSS">Gioca come OSS</button><button class="primary secondary" data-role="Infermiere">Gioca come infermiere</button></div><p class="tiny" id="panelHint">Tocca la stanza o il letto per spostarti.</p></div></div>
@@ -59,12 +60,12 @@ function makeRoom(r){
  room.append(pair);board.append(room);rooms[r]=room;
 }
 for(let r=0;r<5;r++)makeRoom(r);
-const corridor=document.createElement('div');corridor.className='corridor';corridor.innerHTML='<button class="station" id="station">✚ Infermieri</button><span class="corridor-label">CORRIDOIO</span><span class="lift" aria-label="Ascensore">⇅</span>';board.append(corridor);
+const corridor=document.createElement('div');corridor.className='corridor';corridor.innerHTML='<button class="station" id="station">✚ Infermieri</button><span class="corridor-label">CORRIDOIO</span><span class="bathroom" id="bathroom" aria-label="Bagno">🚻</span><span class="lift" aria-label="Ascensore">⇅</span>';board.append(corridor);
 for(let r=5;r<10;r++)makeRoom(r);
 const station=$('station');station.onclick=()=>go(-1,-1);
 const avatar=document.createElement('div');avatar.className='avatar';avatar.textContent='OSS';avatar.setAttribute('aria-hidden','true');board.append(avatar);const colleague=document.createElement('div');colleague.className='avatar colleague';colleague.textContent='INF';colleague.setAttribute('aria-hidden','true');board.append(colleague);
 for(let n=0;n<10;n++){const e=document.createElement('i');$('floors').append(e);floorEls.push(e);}
-let partnerLoc={r:-1,p:-1},partnerTravel=null,partnerWork=null,partnerQueue=[];
+let partnerLoc={r:-1,p:-1},partnerTravel=null,partnerWork=null,partnerQueue=[],anger=0,restSince=null,bathUntil=null;
 let warningUntil=0;
 let mode='menu',role='OSS',level=1,score=30,clock=0,nextCall=20000,loc={r:-1,p:-1},travel=null,work=null,decision=null,dismissalAt=null,calls=[],audio=null,muted=false,flash=null,last=performance.now(),noticeKey='';
 function beep(freq=880){if(muted||!audio)return;try{const osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.value=freq;gain.gain.setValueAtTime(.13,audio.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.22);osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(audio.currentTime+.24);}catch(e){}}
@@ -80,25 +81,44 @@ function changeScore(delta){score+=delta;flash={text:(delta>0?'+':'')+delta+' pu
 function resetFloor(text){warningUntil=0;$('workWarning').hidden=true;resetPartner();setPatients(level);score=30;loc={r:-1,p:-1};travel=null;work=null;decision=null;$('decisionBox').hidden=true;calls=[];nextCall=clock+callInterval(level);flash={text,until:clock+3000};beep(540);}
 function ring(){const available=[];for(let i=0;i<20;i++){if(!calls.some(c=>c.i===i)&&(!work||work.i!==i)&&(!decision||decision.i!==i)&&!isAssigned(i))available.push(i);}if(!available.length)return;const i=available[Math.floor(Math.random()*available.length)],task=tasks[Math.floor(Math.random()*tasks.length)];calls.push({i,task,deadline:clock+30000,nextPenalty:clock+31000,overdue:false});beep();beep(660);}
 function go(r,p){if(mode!=='play')return;if(work){if(r!==loc.r||p!==loc.p){warningUntil=clock+2200;$('workWarning').hidden=false;}return;}if(decision||(travel&&!travel.returning))return;const dest={r,p};if(travel&&travel.returning){if(r<0)return;const fromPoint=movingPos(loc,travel);travel={...makeTravel(loc,dest),fromPoint};paint();return;}if(loc.r===r&&loc.p===p){arrive(dest);paint();return;}travel=makeTravel(loc,dest);paint();}
-function makeTravel(from,dest){const r=dest.r,distance=Math.abs((r<0?0:r%5)-(from.r<0?0:from.r%5));const duration=from.r===r?450:950+distance*520+(from.r>=0&&r>=0&&Math.floor(from.r/5)!==Math.floor(r/5)?420:0);return {from:{...from},dest,start:clock,end:clock+duration};}
+function makeTravel(from,dest){const r=dest.r,col=x=>x===-2?4:x<0?0:x%5,distance=Math.abs(col(r)-col(from.r));const duration=from.r===r?450:950+distance*520+(from.r>=0&&r>=0&&Math.floor(from.r/5)!==Math.floor(r/5)?420:0);return {from:{...from},dest,start:clock,end:clock+duration};}
 function returnPlayerIfIdle(){if(mode==='play'&&!work&&!travel&&!decision&&loc.r>=0&&!calls.some(c=>!isAssigned(c.i)))travel={...makeTravel(loc,{r:-1,p:-1}),returning:true};}
-function resetPartner(){partnerLoc={r:-1,p:-1};partnerTravel=null;partnerWork=null;partnerQueue=[];}
+function resetPartner(){partnerLoc={r:-1,p:-1};partnerTravel=null;partnerWork=null;partnerQueue=[];anger=0;restSince=null;bathUntil=null;}
 function isAssigned(i){return partnerQueue.some(t=>t.i===i)||!!(partnerTravel&&partnerTravel.job?.i===i)||!!(partnerWork&&partnerWork.i===i);}
 function beginAssistance(i){calls=calls.filter(c=>c.i!==i);}
-function startPartnerWork(job){beginAssistance(job.i);partnerWork={...job,end:clock+10000};}
+function addAnger(n){anger=Math.min(20,Math.max(0,anger+n));}
+function startPartnerWork(job){beginAssistance(job.i);partnerWork={...job,end:clock+10000};addAnger(1);restSince=null;}
+function delegatePartner(job){
+ const waiting=!!partnerWork||!!(partnerTravel&&!partnerTravel.returning)||partnerQueue.length>0||bathUntil!==null||anger>=20;
+ partnerQueue.push(job);if(waiting)addAnger(2);advancePartner();
+}
 function advancePartner(){
  if(partnerWork&&clock>=partnerWork.end)partnerWork=null;
+ if(bathUntil!==null){if(clock<bathUntil)return;bathUntil=null;anger=0;restSince=null;}
+ if(anger>=20){
+  restSince=null;
+  if(partnerWork)return;
+  if(partnerTravel&&partnerTravel.bathroom){if(clock>=partnerTravel.end){partnerLoc=partnerTravel.dest;partnerTravel=null;bathUntil=clock+60000;}return;}
+  if(partnerLoc.r===-2&&!partnerTravel){bathUntil=clock+60000;return;}
+  const trip=partnerTravel,fromPoint=trip?movingPos(partnerLoc,trip):null;
+  if(trip&&trip.job)partnerQueue.unshift(trip.job);
+  partnerTravel={...makeTravel(partnerLoc,{r:-2,p:-1}),bathroom:true,...(fromPoint?{fromPoint}:{})};return;
+ }
  if(partnerTravel&&clock>=partnerTravel.end){const trip=partnerTravel;partnerLoc=trip.dest;partnerTravel=null;if(trip.job)startPartnerWork(trip.job);}
  if(!partnerWork&&partnerQueue.length&&(!partnerTravel||partnerTravel.returning)){const job=partnerQueue.shift(),dest={r:Math.floor(job.i/2),p:job.i%2},fromPoint=partnerTravel?movingPos(partnerLoc,partnerTravel):null;if(!fromPoint&&partnerLoc.r===dest.r&&partnerLoc.p===dest.p)startPartnerWork(job);else partnerTravel={...makeTravel(partnerLoc,dest),job,...(fromPoint?{fromPoint}:{})};}
- if(!partnerWork&&!partnerTravel&&!partnerQueue.length&&partnerLoc.r>=0)partnerTravel={...makeTravel(partnerLoc,{r:-1,p:-1}),returning:true};
+ if(!partnerWork&&!partnerTravel&&!partnerQueue.length&&partnerLoc.r!==-1)partnerTravel={...makeTravel(partnerLoc,{r:-1,p:-1}),returning:true};
+ if(!partnerWork&&!partnerTravel&&!partnerQueue.length&&partnerLoc.r===-1){
+  if(restSince===null)restSince=clock;
+  const recovered=Math.floor((clock-restSince)/1000);if(recovered>0){addAnger(-recovered);restSince+=recovered*1000;}
+ }else restSince=null;
 }
 function arrive(dest){loc=dest;if(dest.r>=0&&dest.p>=0){const i=dest.r*2+dest.p;const c=calls.find(x=>x.i===i&&!isAssigned(i));if(c){decision={i,task:c.task};showDecision();beep(440);}}}
 function isRisky(task){return role==='OSS'&&!ossTasks.has(task[0]);}
 function showDecision(){if(!decision||mode!=='play'){$('decisionBox').hidden=true;return;}const t=decision.task,risk=isRisky(t);$('decisionBed').textContent='Stanza '+(Math.floor(decision.i/2)+1)+' · '+patientNames[decision.i];$('decisionIcon').textContent=t[2];$('decisionTitle').textContent=t[0];$('decisionPoints').textContent='+'+t[1]+' punti · 10 s';$('delegate').textContent=role==='OSS'?'Delega a infermiere':'Delega a OSS';$('decisionRisk').hidden=!risk;$('execute').classList.toggle('danger',risk);$('decisionBox').hidden=false;}
-function chooseTask(execute){if(mode!=='play'||!decision)return;const d=decision;decision=null;$('decisionBox').hidden=true;if(execute){beginAssistance(d.i);work={i:d.i,task:d.task,end:clock+10000};if(isRisky(d.task)&&Math.random()<0.25){const detected=clock+15000+Math.floor(Math.random()*25001);dismissalAt=dismissalAt===null?detected:Math.min(dismissalAt,detected);}}else{partnerQueue.push(d);advancePartner();returnPlayerIfIdle();flash={text:'Delegato · 0 punti',until:clock+2200};beep(540);}paint();}
+function chooseTask(execute){if(mode!=='play'||!decision)return;const d=decision;decision=null;$('decisionBox').hidden=true;if(execute){beginAssistance(d.i);work={i:d.i,task:d.task,end:clock+10000};if(isRisky(d.task)&&Math.random()<0.25){const detected=clock+15000+Math.floor(Math.random()*25001);dismissalAt=dismissalAt===null?detected:Math.min(dismissalAt,detected);}}else{delegatePartner(d);returnPlayerIfIdle();flash={text:'Delegato · 0 punti',until:clock+2200};beep(540);}paint();}
 $('delegate').onclick=()=>chooseTask(false);$('execute').onclick=()=>chooseTask(true);
 function center(el){const b=board.getBoundingClientRect(),a=el.getBoundingClientRect();return{x:a.left-b.left+a.width/2,y:a.top-b.top+a.height/2};}
-function pos(l){return center(l.r<0?station:l.p<0?rooms[l.r].firstElementChild:beds[l.r*2+l.p]);}
+function pos(l){return center(l.r===-2?$('bathroom'):l.r<0?station:l.p<0?rooms[l.r].firstElementChild:beds[l.r*2+l.p]);}
 function movingPos(location,trip){let a=pos(location);if(trip){const start=trip.fromPoint||pos(trip.from),end=pos(trip.dest),cy=center(corridor).y;let path=!trip.fromPoint&&trip.from.r===trip.dest.r?[start,end]:[start,{x:start.x,y:cy},{x:end.x,y:cy},end];let lengths=path.slice(1).map((p,i)=>Math.hypot(p.x-path[i].x,p.y-path[i].y));let d=lengths.reduce((x,y)=>x+y,0)*Math.min(1,Math.max(0,(clock-trip.start)/(trip.end-trip.start)));a=end;for(let i=0;i<lengths.length;i++){if(d<=lengths[i]&&lengths[i]>0){const t=d/lengths[i];a={x:path[i].x+(path[i+1].x-path[i].x)*t,y:path[i].y+(path[i+1].y-path[i].y)*t};break;}d-=lengths[i];}}return a;}
 function avatarPos(){const a=movingPos(loc,travel),b=movingPos(partnerLoc,partnerTravel),close=Math.hypot(a.x-b.x,a.y-b.y)<24;avatar.style.left=(a.x+(close?10:0))+'px';avatar.style.top=a.y+'px';colleague.style.left=(b.x-(close?10:0))+'px';colleague.style.top=b.y+'px';}
 const seconds=ms=>Math.max(0,Math.ceil(ms/1000));
@@ -108,7 +128,11 @@ function paint(){
  $('level').textContent=level;$('score').textContent=score;$('scorebar').style.width=Math.max(0,Math.min(100,score))+'%';
  floorEls.forEach((e,i)=>e.className=i+1===level?'current':i+1<level?'done':'');
  for(let r=0;r<10;r++){const active=[work,partnerWork].some(j=>j&&Math.floor(j.i/2)===r);rooms[r].classList.toggle('call',calls.some(c=>Math.floor(c.i/2)===r));rooms[r].classList.toggle('active',!!active);rooms[r].classList.toggle('here',!travel&&loc.r===r);for(let p=0;p<2;p++){const i=r*2+p,b=beds[i],c=calls.find(c=>c.i===i),late=!!c&&clock>=c.deadline,t=b.querySelector('.call-timer');b.classList.toggle('call',!!c);b.classList.toggle('missed',late);const activeJob=[work,partnerWork].some(j=>j&&j.i===i),assigned=isAssigned(i),waiting=assigned&&!(partnerWork&&partnerWork.i===i);b.classList.toggle('active',activeJob);b.classList.toggle('delegated',waiting);b.querySelector('.delegated-tag').hidden=!waiting;t.hidden=!c;if(c){const fill=late?100:Math.max(0,Math.min(100,(1-(c.deadline-clock)/30000)*100));t.style.setProperty('--fill',fill+'%');}const bar=b.querySelector('.task-progress'),job=[work,partnerWork].find(j=>j&&j.i===i);bar.hidden=!job;if(job)bar.style.setProperty('--progress',Math.max(0,Math.min(100,(1-(job.end-clock)/10000)*100))+'%');}}
- station.classList.toggle('here',!travel&&loc.r===-1);avatarPos();$('colleagueStatus').textContent=(role==='OSS'?'INF':'OSS')+' · '+(partnerWork?'Occupato':partnerTravel?(partnerTravel.returning?'Rientro':'In movimento'):'Libero')+(partnerQueue.length?' · '+partnerQueue.length+' in coda':'');
+ station.classList.toggle('here',!travel&&loc.r===-1);avatarPos();const mood=anger<=5?'Tranquillo':anger<=10?'Nervoso':anger<=15?'Arrabbiato':'Burnout',face=anger<=5?'🙂':anger<=10?'😬':anger<=15?'😡':'🤯',sleeping=!partnerWork&&!partnerTravel&&partnerLoc.r===-1&&bathUntil===null;
+ colleague.dataset.mood=bathUntil!==null?'🚽':sleeping?'😴':face;
+ const status=bathUntil!==null?'Bagno · '+seconds(bathUntil-clock)+' s':partnerWork?'Occupato':partnerTravel?(partnerTravel.bathroom?'Verso il bagno':partnerTravel.returning?'Rientro':'In movimento'):sleeping?'Dorme':'Libero';
+ $('colleagueStatus').textContent=(role==='OSS'?'INF':'OSS')+' · '+face+' '+mood+' · '+anger+'/20 · '+status+(partnerQueue.length?' · '+partnerQueue.length+' in coda':'');
+ $('angerBar').style.width=anger*5+'%';$('angerBar').style.background=anger<=5?'#16815e':anger<=10?'#dca53b':anger<=15?'#e26f32':'#c34443';
  $('position').textContent=travel?(travel.returning?'Rientro…':'In movimento…'):loc.r<0?'Postazione infermieri':'Stanza '+(loc.r+1)+(loc.p<0?'':' · '+patientNames[loc.r*2+loc.p]);
  let icon='🔔',title='In attesa',sub='Tocca il letto quando suona.',time='–',cls='';
  const c=calls.find(c=>!isAssigned(c.i))||calls[0];
