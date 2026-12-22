@@ -40,10 +40,10 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 <header><h1>Un turno di 💩</h1><div class="tools"><button id="sound" class="iconbtn" aria-label="Audio">🔊</button><button id="pause" class="iconbtn" aria-label="Pausa">⏸</button></div></header>
 <section class="stats" aria-label="Statistiche"><div class="stat"><small id="departmentStep">Reparto 1 / 10</small><strong id="level" class="department-name">Ostetricia</strong></div><div class="stat"><small>Punti</small><strong id="score">30</strong><span class="suffix"> / 100</span><div class="meter"><i id="scorebar" style="width:30%"></i></div></div></section>
 <div class="floors" id="floors" aria-hidden="true"></div>
-<div class="visit-timer" id="visitTimer"><span id="visitLabel">👥 Arrivano i parenti</span><strong id="visitTime">03:00</strong></div>
+<div class="visit-timer" id="visitTimer"><span id="visitLabel">👥 Arrivano i parenti</span><strong id="visitTime">02:00</strong></div>
 <section class="notice ready" id="notice" aria-live="polite"><div class="notice-icon" id="noticeIcon">🟢</div><div class="notice-body"><strong id="noticeTitle">In attesa</strong><small id="noticeSub" hidden></small><div class="notice-progress" id="noticeProgress" aria-hidden="true" hidden><i id="noticeProgressBar"></i></div></div></section>
 <section class="board" id="board" aria-label="Mappa del reparto"></section>
-<div class="team-status" hidden><span class="team-dot"></span><span id="colleagueStatus">INF · Tranquillo</span><span class="anger-meter" aria-hidden="true"><i id="angerBar"></i></span></div><div class="footer"><strong id="position">Postazione infermieri</strong><span><span id="roleLabel">OSS</span> · v4.6</span></div><section class="game-actions"><div><button class="sos-phone" id="sosPhone">☎ SOS</button><small>Chiama un rinforzo. Una volta per partita.</small></div><div><button class="sos-phone" id="scold">😡 Sgrida collega</button><small id="scoldHint">Una volta per reparto: il collega risponde da solo ai campanelli, ma il suo umore peggiora del 30%.</small></div></section>
+<div class="team-status" hidden><span class="team-dot"></span><span id="colleagueStatus">INF · Tranquillo</span><span class="anger-meter" aria-hidden="true"><i id="angerBar"></i></span></div><div class="footer"><strong id="position">Postazione infermieri</strong><span><span id="roleLabel">OSS</span> · v4.7</span></div><section class="game-actions"><div><button class="sos-phone" id="sosPhone">☎ SOS</button><small>Chiama un rinforzo. Una volta per partita.</small></div><div><button class="sos-phone" id="scold">😡 Sgrida collega</button><small id="scoldHint">Una volta per reparto: il collega risponde da solo ai campanelli, ma il suo umore peggiora del 30%.</small></div></section>
 </main>
 <div class="work-warning" id="workWarning" role="status" hidden>Finisci quello che stai facendo!</div>
 <div class="level-announcement" id="levelAnnouncement" role="status" hidden><strong id="levelAnnouncementTitle"></strong><span id="levelAnnouncementName"></span></div>
@@ -94,7 +94,7 @@ for(let n=0;n<10;n++){const e=document.createElement('i');$('floors').append(e);
 let partnerLoc={r:-1,p:-1},partnerTravel=null,partnerWork=null,partnerQueue=[],anger=0,restSince=null,bathUntil=null,speechUntil=0;
 let scolded=false;let sosUsed=false,sosOpen=false,extra=null;
 const visitors=[];
-let visitStart=180000,visitEnd=240000,visitPhase='waiting';
+let visitStart=120000,visitEnd=180000,visitPhase='waiting';
 let warningUntil=0;
 let announcementUntil=0;
 let mode='menu',role='OSS',level=1,score=30,clock=0,nextCall=20000,loc={r:-1,p:-1},travel=null,work=null,decision=null,dismissalAt=null,calls=[],audio=null,muted=false,flash=null,last=performance.now(),noticeKey='';
@@ -104,7 +104,7 @@ function levelSound(up){if(muted||!audio)return;try{const start=audio.currentTim
 function enableAudio(){try{const C=window.AudioContext||window.webkitAudioContext;if(C){audio=audio||new C();audio.resume().catch(()=>{});}}catch(e){}}
 function callInterval(floor){const max=20-Math.round((floor-1)*15/9);return (1+Math.floor(Math.random()*max))*(visitPhase==='active'?500:1000);}
 function clearVisitors(){for(const v of visitors)v.el.remove();visitors.length=0;}
-function resetVisit(){clearVisitors();visitStart=clock+180000;visitEnd=visitStart+60000;visitPhase='waiting';}
+function resetVisit(){clearVisitors();visitStart=clock+120000;visitEnd=visitStart+60000;visitPhase='waiting';}
 function spawnVisitors(){clearVisitors();const faces=['👩','👨','👵','👴','🧑','👩‍🦱','👨‍🦳','👩‍🦳'];for(let i=0;i<20;i++){const el=document.createElement('span');el.className='visitor';el.textContent=faces[i%faces.length];el.setAttribute('aria-hidden','true');board.append(el);visitors.push({el,room:Math.floor(i/2),side:i%2,delay:(i%10)*480+Math.floor(i/10)*240,duration:1900+(Math.floor(i/2)%5)*260});}}
 function updateVisit(){if(visitPhase==='waiting'&&clock>=visitStart){nextCall=visitStart+Math.max(0,nextCall-visitStart)/2;visitPhase='active';spawnVisitors();}if(visitPhase==='active'&&clock>=visitEnd){nextCall=visitEnd+Math.max(0,nextCall-visitEnd)*2;visitPhase='done';}if(visitPhase==='done'&&clock>=visitEnd+6500&&visitors.length)clearVisitors();}
 function drawVisitors(){if(!visitors.length)return;const entry=center(corridor.querySelector('.lift')),cy=center(corridor).y;for(const v of visitors){const target=center(rooms[v.room].firstElementChild),room=rooms[v.room].getBoundingClientRect(),x=target.x+(v.side===0?-1:1)*room.width*.30,y=target.y+2;
